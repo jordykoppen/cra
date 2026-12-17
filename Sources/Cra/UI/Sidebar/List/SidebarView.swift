@@ -1049,13 +1049,16 @@ final class SidebarTopBarView: NSView {
             // The host as people read it: Cyrillic, not Punycode (IDNDisplay, #1148).
             let host = IDNDisplay.host(URL(string: url)?.host ?? "")
             // With no tab the field reads its placeholder instead (SidebarAddressField).
-            let text = host.isEmpty ? SuggestionEngine.humanURL(url) : host.replacingOccurrences(of: "www.", with: "")
+            var text = host.isEmpty ? SuggestionEngine.humanURL(url) : host.replacingOccurrences(of: "www.", with: "")
+            // Fork: a terminal's field reads the folder its shell is in, with no extensions beside it.
+            let terminal = TerminalAddress(url: url)
+            if let terminal { text = terminal.directory.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? (tab?.displayTitle ?? "Terminal") }
             let ext = ExtensionStore.shared
             let profile = tab.map { store.profileDirectoryName(item: $0.id) }
                 ?? store.profileDirectoryName(space: store.focusedSpaceID(window: ui.windowID))
             let incognito = tab.map { store.isIncognito(item: $0.id) } ?? store.isIncognito(space: store.focusedSpaceID(window: ui.windowID))
             let entries = ext.entries(inProfile: profile, incognito: incognito)
-            let pinned = ext.pinnedIDs(inProfile: profile).compactMap { id in
+            let pinned = terminal != nil ? [] : ext.pinnedIDs(inProfile: profile).compactMap { id in
                 entries.first { $0.extensionID == id }.map {
                     (id, $0.name, ext.badged(ext.toolbarIcon(for: $0, profile: profile, tab: tab?.id),
                                              ext.badge(for: $0, profile: profile, tab: tab?.id), tint: colors.textSecondary))

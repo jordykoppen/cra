@@ -225,6 +225,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if startOnNewTab { logWhatEndsTheNewTabStart() }
         // Before any page is made: an easel's tab opens its canvas.
         EaselBrowser.register()
+        // A terminal's tab opens a terminal (fork: terminal tabs).
+        TerminalBrowser.register()
         CaptureOverlay.easels = { EaselFiles.all().map { CaptureMenuLayout.Destination(id: $0.id, title: $0.title) } }
         CaptureEditors.make = { frame, image in CaptureEditorView(frame: frame, image: image) }
         EaselBrowser.registerServices(self)
@@ -2617,6 +2619,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             guard !main.isIncognito else { break }
             let easel = EaselFiles.create()
             _ = store.createTab(url: easel.url, title: easel.title, select: true, window: main.windowID)
+        case "newTerminal":
+            guard !main.isIncognito else { break }
+            _ = store.createTab(url: TerminalAddress().url, title: "Terminal", select: true, window: main.windowID)
         case SafariEngineCommand.id: main.runSafariEngineCommand()
         case ReplacePinCommand.id:
             // The tab in front's page becomes its pinned page, as the context menu's Replace Pinned URL with Current (#1537).

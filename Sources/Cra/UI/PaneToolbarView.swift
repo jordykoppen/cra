@@ -22,6 +22,8 @@ final class PaneToolbarView: NSView {
         typealias Kind = ToolbarComposition.Kind
         struct Ext: Equatable { let id: String; let name: String; let icon: NSImage?; let badge: ExtensionBadge? }
         var kind = Kind.noTab
+        /// Fork: a terminal tab's bar (its folder, no navigation or site controls).
+        var terminal = false
         var inSplit = false
         var focusedPane = true
         /// The pointer is over the bar: an unfocused pane shows its controls (Arc's onHover blueprint).
@@ -263,6 +265,13 @@ final class PaneToolbarView: NSView {
             m.path = store.settings.toolbarShowsFullURL && human.hasPrefix(m.host) ? String(human.dropFirst(m.host.count)) : ""
             // An easel's bar shows its name (Arc 1.172.1).
             if Easel.id(fromURL: t.url) != nil { m.host = item.displayTitle; m.path = "" }
+            // A terminal's bar shows the folder its shell is in.
+            if let terminal = TerminalAddress(url: t.url) {
+                m.terminal = true
+                m.kind = .normal
+                m.host = terminal.directory.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? item.displayTitle
+                m.path = ""
+            }
         }
         m.protectedMedia = m.tabID.flatMap { ui.navState(for: $0).protectedMedia }
         m.translation = m.tabID.flatMap { ui.navState(for: $0).translation }
@@ -545,7 +554,7 @@ final class PaneToolbarView: NSView {
                                      focusedPane: m.focusedPane,
                                      hovered: m.hovered, canGoBack: m.canGoBack, canGoForward: m.canGoForward, isLoading: m.isLoading,
                                      pinnedExtensions: m.pinned.map(\.id), translatable: m.translation?.offersTranslation == true,
-                                     blockedPopups: m.blockedPopups > 0, reader: m.reader)
+                                     blockedPopups: m.blockedPopups > 0, reader: m.reader, terminal: m.terminal)
         // The no-tab bar and an empty pane show navigation that does nothing (Arc greys it out).
         let wide = m.kind == .noTab || m.kind == .emptyPane
         // Arc's ← → and ↻ are heavier and a little larger than the bar's other glyphs (#1400).

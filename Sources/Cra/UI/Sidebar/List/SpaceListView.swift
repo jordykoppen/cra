@@ -694,7 +694,8 @@ final class SpaceListView: NSView, NSDraggingSource {
                 let navigatedAway = pinned && tab.url != tab.savedURL && !tab.savedURL.isEmpty
                 // An easel's row has an easel glyph, not a favicon (Arc's EaselCellView).
                 let (img, flip) = Easel.id(fromURL: tab.url) != nil && tab.customIconKey == nil
-                    ? (Self.easelGlyph, false) : icon(tab.iconKey)
+                    ? (Self.easelGlyph, false)
+                    : TerminalAddress(url: tab.url) != nil && tab.customIconKey == nil ? (Self.terminalGlyph, false) : icon(tab.iconKey)
                 if !self.favicons.hasOwnImage(forKey: tab.iconKey) {
                     // A tab that never loaded here, or shows only its host's icon (#909): its site's icon, the rows on screen before those near it
                     // and those of spaces paged out of view.
@@ -817,6 +818,8 @@ final class SpaceListView: NSView, NSDraggingSource {
     /// An easel's glyph, where its row would show a favicon (Arc's EaselCellView): one image for the easel's row and a
     /// group it heads, so cra://debug?groupIcons= can tell the picture the group draws.
     static let easelGlyph = NSImage(systemSymbolName: "pencil.and.scribble", accessibilityDescription: "Easel")
+    /// A terminal tab's glyph (fork: terminal tabs).
+    static let terminalGlyph = NSImage(systemSymbolName: "apple.terminal", accessibilityDescription: "Terminal")
 
     /// On cards, a group's icon as a tab's row draws the same key (GroupIcon). A tab's icon not on hand is
     /// asked for as that tab's row asks, `visible` the group's row on screen: a closed group lists no row for its first

@@ -1,0 +1,6 @@
+// libghostty (terminal tabs): built into vendor/ghostty by scripts/fetch-ghostty.sh.
+module GhosttyKit [system] {
+    header "../../vendor/ghostty/include/ghostty.h"
+    link "ghostty"
+    export *
+}

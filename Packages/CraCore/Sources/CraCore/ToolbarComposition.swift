@@ -110,7 +110,7 @@ public struct ToolbarComposition: Equatable, Sendable {
     /// `reader`: Reader's button (#1202).
     public init(kind: Kind, inSplit: Bool, sidebarVisible: Bool, sidebarSide: SidebarSide = .left, focusedPane: Bool,
                 hovered: Bool = false, canGoBack: Bool, canGoForward: Bool, isLoading: Bool, pinnedExtensions: [String],
-                translatable: Bool = false, blockedPopups: Bool = false, reader: ReaderButton = .none) {
+                translatable: Bool = false, blockedPopups: Bool = false, reader: ReaderButton = .none, terminal: Bool = false) {
         // Arc's essential controls only: a split pane that neither has the focus nor the pointer.
         let essentialOnly = inSplit && !focusedPane && !hovered
         // Never in a split pane or an empty one.
@@ -122,6 +122,15 @@ public struct ToolbarComposition: Equatable, Sendable {
             left += [.back(enabled: false), .forward(enabled: false), .reload(loading: false, enabled: false)]
         case .emptyPane:
             left = [.back(enabled: false), .forward(enabled: false)]
+        case .normal where terminal:
+            // Fork: a terminal tab has no history to go through, no page to reload and no site to control: its bar is
+            // the folder, then Split View.
+            if !essentialOnly, !inSplit { right.append(.addSplit) }
+            if inSplit {
+                if !essentialOnly { right.append(.splitOptions) }
+                right.append(.closePane)
+            }
+            return
         case .normal:
             left += [.back(enabled: canGoBack), .forward(enabled: canGoForward)]
             if !essentialOnly { left.append(.reload(loading: isLoading, enabled: true)) }
