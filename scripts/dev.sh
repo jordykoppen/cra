@@ -125,6 +125,7 @@ build() {
   else
     "$FETCH" >/dev/null || return 1
     scripts/fetch-sparkle.sh >/dev/null || return 1
+    scripts/fetch-ghostty.sh >/dev/null || return 1
     # Linked like build.sh, so CraDev records this Mac's SDK and gets its windows (#876).
     source scripts/swift-sdk-args.sh
     source scripts/slim-app-module.sh; slim_app_module
@@ -183,6 +184,12 @@ build() {
       fi
     fi
   done
+  # Terminal tabs: Ghostty's themes, shell integration and terminfo (scripts/fetch-ghostty.sh).
+  # Skipped on made-up binaries (scripts/test-dev-app.sh), which have no libghostty.
+  if [ -d vendor/ghostty/share ]; then
+    rsync -a --delete vendor/ghostty/share/ghostty/ "$APP/Contents/Resources/ghostty/" || return 1
+    rsync -a --delete vendor/ghostty/share/terminfo/ "$APP/Contents/Resources/terminfo/" || return 1
+  fi
   codesign --force --sign - --entitlements resources/Cra.entitlements "$APP"
 }
 

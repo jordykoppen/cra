@@ -203,6 +203,9 @@ extension KeyBindingRegistry {
             // Arc: File ▸ New Easel ⌃⇧E.
             KeyAction(id: "newEasel", name: "New Easel", section: .file, shortcuts: [Shortcut("e", [.control, .shift])],
                       triggers: ["easel", "whiteboard", "canvas", "draw"]),
+            // Fork: a terminal tab in the current space, ⌃⇧T.
+            KeyAction(id: "newTerminal", name: "New Terminal", section: .file, shortcuts: [Shortcut("t", [.control, .shift])],
+                      triggers: ["terminal", "shell", "console", "command line"], symbol: "apple.terminal"),
             KeyAction(id: "closeWindow", name: "Close Window", section: .file, shortcuts: [Shortcut("w", cmdShift)], inCommandBar: false),
             KeyAction(id: "closeTab", name: "Close Tab", section: .file, shortcuts: [Shortcut("w", cmd)], triggers: ["close", "archive tab"]),
             // Arc: File ▸ Share…, the system's share list for the page (#279).

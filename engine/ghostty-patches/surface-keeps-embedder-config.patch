@@ -1,0 +1,18 @@
+diff --git a/src/Surface.zig b/src/Surface.zig
+index 369bb23..eb895cb 100644
+--- a/src/Surface.zig
++++ b/src/Surface.zig
+@@ -499,6 +499,13 @@ pub fn init(
+         // don't need to dupe memory here because termio will derive
+         // it. We preserve this so directory inheritance works.
+         c.@"working-directory" = config_original.@"working-directory";
++        // The same for what the embedder set on this surface alone (ghostty_surface_config_s): replaying the
++        // config for the conditional state drops it, so a theme with light:/dark: lost the surface's env_vars.
++        // No dupe needed for the same reason: termio copies them before the replayed config is freed.
++        c.env = config_original.env;
++        c.command = config_original.command;
++        c.input = config_original.input;
++        c.@"wait-after-command" = config_original.@"wait-after-command";
+         break :config c;
+     } else config_original;
+ 

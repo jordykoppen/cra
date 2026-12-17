@@ -71,6 +71,7 @@ else
   CEF_DIR="$CEF_DIR" CEF_ARCH="$CEF_PLATFORM" scripts/fetch-cef.sh
 fi
 scripts/fetch-sparkle.sh
+scripts/fetch-ghostty.sh
 
 # The link step gets the SDK as -isysroot, or Cra records SDK 14.0 and gets macOS 14's windows (#876).
 # check-sdk-version.sh below fails the build if any of Cra's own binaries still says otherwise.
@@ -155,6 +156,8 @@ cp "$ICON_OUT/segments-glass.png" "$APP/Contents/Resources/app-icons/segments-gl
 LAYERED_OUT="$(scripts/layered-app-icons.sh)"
 cp -R "$LAYERED_OUT/"*.prefPane "$LAYERED_OUT/"*.png "$APP/Contents/Resources/app-icons/"
 [ -d resources/licenses ] && cp -R resources/licenses "$APP/Contents/Resources/licenses"
+# Terminal tabs: Ghostty's themes, shell integration and terminfo (scripts/fetch-ghostty.sh).
+cp -R vendor/ghostty/share/ghostty vendor/ghostty/share/terminfo "$APP/Contents/Resources/"
 [ -d resources/fonts ] && cp -R resources/fonts "$APP/Contents/Resources/fonts"
 cp -R resources/live-folder-plugins "$APP/Contents/Resources/live-folder-plugins"
 

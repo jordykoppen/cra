@@ -31,6 +31,9 @@ let engineFrameworks = Context.environment["CRA_ENGINE_FRAMEWORKS"] ?? "\(Contex
 // scripts/build.sh copies Sparkle.framework into Cra.app/Contents/Frameworks.
 let sparkleRoot = "\(Context.packageDirectory)/vendor/sparkle"
 
+// libghostty, the engine of terminal tabs (scripts/fetch-ghostty.sh).
+let ghosttyRoot = Context.environment["CRA_GHOSTTY_DIR"] ?? "\(Context.packageDirectory)/vendor/ghostty"
+
 let package = Package(
     name: "Cra",
     platforms: [.macOS(.v14)],
@@ -104,14 +107,19 @@ let package = Package(
             path: "Sources/CraDockTile",
             linkerSettings: [.linkedFramework("AppKit")]
         ),
+        .systemLibrary(name: "GhosttyKit", path: "Sources/GhosttyKit"),
         // The browser itself: AppKit window, SwiftUI sidebar and command bar.
         .executableTarget(
             name: "Cra",
-            dependencies: ["CraCEF", .product(name: "CraCore", package: "CraCore")],
+            dependencies: ["CraCEF", "GhosttyKit", .product(name: "CraCore", package: "CraCore")],
             path: "Sources/Cra",
             swiftSettings: [.unsafeFlags(["-F", sparkleRoot]), .unsafeFlags(["-Onone"], .when(configuration: .debug))],
             linkerSettings: [.unsafeFlags(["-F", sparkleRoot, "-Xlinker", "-weak_framework", "-Xlinker", "Sparkle",
-                                           "-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
+                                           "-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks",
+                                           "-L", "\(ghosttyRoot)/lib"]),
+                            .linkedLibrary("c++"),
+                            .linkedFramework("Metal"), .linkedFramework("QuartzCore"), .linkedFramework("CoreText"),
+                            .linkedFramework("IOSurface"), .linkedFramework("Carbon")]
         ),
     ],
     swiftLanguageVersions: [.v5],

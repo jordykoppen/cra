@@ -146,6 +146,8 @@ struct ProfilesPane: View {
             }
             .padding(.top, 9)
 
+            // Fork: what this profile's terminal tabs get.
+            TerminalProfileSection(profileID: profileID, profileName: store.profileName(profileID))
             SettingsHeader("Your Data and Settings").padding(.top, 14)
             SettingsCard {
                 ForEach(Array(Self.dataPages.enumerated()), id: \.offset) { i, page in

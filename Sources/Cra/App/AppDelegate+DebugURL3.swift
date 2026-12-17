@@ -17,6 +17,15 @@ import SwiftUI
 extension AppDelegate {
     /// True when one of its commands took the URL, false to go on to the next part.
     func debugURL3(_ u: URL, _ dict: [String: String]) -> Bool {
+        // terminalText=<text>: typed into the terminal tab in front, as pasted text ("\n" is Return), for a scenario.
+        if let text = dict["terminalText"] {
+            guard let terminal = main.browsers.visibleRuntime?.browser as? TerminalBrowser else {
+                CraLog.note("terminal text: no terminal in front")
+                return true
+            }
+            terminal.sendText(text.replacingOccurrences(of: "\\n", with: "\r"))
+            return true
+        }
         // favoriteBadges=<label>: the favorite tiles wearing a Peek's favicon badge, in grid order,
         // with the badge's frame in the tile and how far it sticks out past the tile's right edge (#381).
         if let label = dict["favoriteBadges"] {
